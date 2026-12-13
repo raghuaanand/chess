@@ -4,6 +4,21 @@ import { Ply } from '../game.js'
 
 export const QUEUE_NAMES = { liveEval: 'live-eval', review: 'review', practiceMove: 'practice-move' } as const
 
+/**
+ * Redis pub/sub channels from apps/analysis back to apps/realtime.
+ * - liveEvalResult: JSON LiveEvalResult for every finished live-eval job (realtime applies winprob + canSeeEval).
+ * - reviewReady: JSON ReviewReady when a review row is saved (realtime emits `review:ready` to both players).
+ * practice-move results are not published: realtime awaits the BullMQ job (QueueEvents + waitUntilFinished).
+ */
+export const CHANNELS = { liveEvalResult: 'analysis:live-eval-result', reviewReady: 'analysis:review-ready' } as const
+
+/** BullMQ job ids, so repeated requests are deduplicated. */
+export const jobIds = {
+  liveEval: (gameId: string, ply: number) => `live-eval:${gameId}:${ply}`,
+  review: (gameId: string) => `review:${gameId}`,
+  practiceMove: (practiceId: string, ply: number) => `practice-move:${practiceId}:${ply}`,
+}
+
 // live-eval: one position of a live game, short budget
 export const LiveEvalJob = z.object({
   gameId: GameId,
@@ -48,3 +63,6 @@ export const PracticeMoveJob = z.object({
   seed: z.int(),
 })
 export const PracticeMoveResult = z.object({ practiceId: PracticeId, ply: Ply, uci: Uci })
+
+export const ReviewReady = z.object({ gameId: GameId })
+export type ReviewReady = z.infer<typeof ReviewReady>
