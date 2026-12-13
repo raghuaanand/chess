@@ -59,3 +59,6 @@ test-results/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Local engine binary (download: see apps/analysis/CLAUDE.md)
+bin/

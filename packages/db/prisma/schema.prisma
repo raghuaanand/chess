@@ -1,0 +1,304 @@
+// Chess platform schema. Rules: packages/db/CLAUDE.md. Never edit an applied migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Auth (Better Auth core + username plugin; table names are Better Auth's) ──
+
+model User {
+  id              String    @id
+  name            String
+  email           String    @unique
+  emailVerified   Boolean   @default(false)
+  image           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  username        String?   @unique // lower-case canonical form; required before playing (onboarding)
+  displayUsername String?
+
+  sessions      Session[]
+  accounts      Account[]
+  profile       Profile?
+  ratings       Rating[]
+  gamesAsWhite  Game[]    @relation("white")
+  gamesAsBlack  Game[]    @relation("black")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ── Players ──
+
+enum OnboardingLevel {
+  new
+  beginner
+  intermediate
+  advanced
+}
+
+enum Category {
+  bullet
+  blitz
+  rapid
+  daily
+}
+
+model Profile {
+  userId          String          @id
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName     String?
+  country         String?
+  bio             String?
+  avatarUrl       String?
+  onboardingLevel OnboardingLevel?
+  showOnline      Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+/// Glicko-1 per category. rating/rd stored as integers (rounded at the edge; maths in packages/rating).
+model Rating {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category
+  rating      Int
+  rd          Int
+  gamesPlayed Int      @default(0)
+  provisional Boolean  @default(true)
+  lastPlayedAt DateTime?
+  updatedAt   DateTime @updatedAt
+
+  @@id([userId, category])
+}
+
+model RatingHistory {
+  id       String   @id @default(cuid())
+  userId   String
+  category Category
+  gameId   String
+  before   Int
+  after    Int
+  rdAfter  Int
+  at       DateTime @default(now())
+
+  @@index([userId, category, at])
+}
+
+enum FriendStatus {
+  pending
+  accepted
+  blocked
+}
+
+/// One row per pair, stored with userA < userB. requestedBy says who asked.
+model Friendship {
+  userA       String
+  userB       String
+  status      FriendStatus
+  requestedBy String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@id([userA, userB])
+  @@index([userB])
+}
+
+// ── Challenges and games ──
+
+enum ColourChoice {
+  white
+  black
+  random
+}
+
+enum ChallengeStatus {
+  pending
+  accepted
+  declined
+  cancelled
+  expired
+}
+
+/// History of challenges. The live copy (with TTL) is in Redis.
+model Challenge {
+  id          String          @id
+  fromId      String
+  toId        String
+  baseMs      Int?
+  incrementMs Int?
+  daysPerMove Int?
+  colour      ColourChoice
+  rated       Boolean
+  status      ChallengeStatus
+  gameId      String?
+  createdAt   DateTime        @default(now())
+  expiresAt   DateTime
+
+  @@index([toId, status])
+  @@index([fromId, createdAt(sort: Desc)])
+}
+
+enum GameStatus {
+  created
+  started
+  ended
+  aborted
+}
+
+enum GameSource {
+  live
+  practice
+}
+
+model Game {
+  id                String     @id
+  whiteId           String?
+  blackId           String?
+  white             User?      @relation("white", fields: [whiteId], references: [id], onDelete: SetNull)
+  black             User?      @relation("black", fields: [blackId], references: [id], onDelete: SetNull)
+  baseMs            Int?
+  incrementMs       Int?
+  daysPerMove       Int?
+  category          Category?
+  rated             Boolean    @default(false)
+  evalOptIn         Boolean    @default(false) // casual friend game where both players switched on live win % (spec 05)
+  status            GameStatus
+  result            String?    // '1-0' | '0-1' | '1/2-1/2'
+  termination       String?    // spec 04 termination codes (packages/protocol)
+  initialFen        String
+  pgn               String?
+  startedAt         DateTime?
+  endedAt           DateTime?
+  whiteRatingBefore Int?
+  whiteRatingAfter  Int?
+  blackRatingBefore Int?
+  blackRatingAfter  Int?
+  source            GameSource @default(live)
+  computerLevel     Int?       // practice games
+  libraryGameId     String?    // practice "play as" games
+  createdAt         DateTime   @default(now())
+
+  moves   Move[]
+  reviews Review[]
+
+  @@index([whiteId, endedAt(sort: Desc)])
+  @@index([blackId, endedAt(sort: Desc)])
+  @@index([status])
+}
+
+model Move {
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  ply          Int      // 0-based half-move index
+  san          String
+  uci          String
+  fenAfter     String
+  clockWhiteMs Int?
+  clockBlackMs Int?
+  moveTimeMs   Int?
+  at           DateTime @default(now())
+
+  @@id([gameId, ply])
+}
+
+model Review {
+  gameId            String
+  game              Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  engineVersion     String
+  depth             Int
+  multipv           Int
+  thresholdsVersion Int
+  perMove           Json
+  accuracyWhite     Float
+  accuracyBlack     Float
+  keyMoments        Json
+  summary           Json
+  createdAt         DateTime @default(now())
+
+  @@id([gameId, engineVersion, depth])
+}
+
+// ── Practice Arena ──
+
+model LibraryGame {
+  id       String  @id @default(cuid())
+  white    String
+  black    String
+  whiteElo Int?
+  blackElo Int?
+  event    String?
+  date     String?
+  eco      String?
+  result   String?
+  pgn      String
+  source   String  // e.g. 'lichess-db-2025-01' (CC0)
+
+  @@index([white])
+  @@index([black])
+  @@index([eco])
+}
+
+/// Opening names from lichess-org/chess-openings (CC0, verify). Used for book detection and Practice Arena.
+model Opening {
+  id   String @id @default(cuid())
+  eco  String
+  name String
+  pgn  String
+  uci  String
+  epd  String @unique
+
+  @@index([eco])
+}
