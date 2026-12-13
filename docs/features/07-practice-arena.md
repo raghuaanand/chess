@@ -71,6 +71,7 @@ A place to practise against the computer from **any** starting point: the start,
 | Kind | Name | Payload |
 |---|---|---|
 | POST | `/api/practice` | `{ start: {type, fen?, pgn?, ply?, libraryGameId?, gameId?, eco?}, colour, level, timeControl?, mode: 'free'|'replay' }` → `{ practiceId }` |
+| C→S | `practice:join` | `{ practiceId }` → ack: full practice state (used on reload or reconnect) |
 | C→S | `practice:move` | `{ practiceId, ply, uci }` |
 | S→C | `practice:moved` | `{ practiceId, ply, uci, san, fen, onBook?, deviation? }` |
 | C→S | `practice:takeback` · `practice:hint` · `practice:resign` | `{ practiceId }` |

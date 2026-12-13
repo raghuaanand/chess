@@ -26,7 +26,7 @@ src/
 - Event names follow `docs/features/README.md`: client → server events are commands (`game:move`, `game:draw:offer`); server → client events are past-tense facts (`game:moved`, `game:draw:offered`). Every command is acked with `{ ok: true, … } | { ok: false, code }`. Keep the list in sync with the specs, the `realtime-protocol` skill and `apps/realtime/CLAUDE.md`.
 - Move commands include a client `moveId` (UUID) and the expected `ply`; other commands carry the id they act on (`gameId`, `challengeId`), so repeats are safe.
 - Every server→client game event includes `gameId` and `ply` (spec 04) so clients can drop stale messages and spot gaps.
-- Clocks on the wire: `{ w: number, b: number, sideToMove, serverNow }` in integer ms.
+- Clocks on the wire are flat fields, as in spec 04: `remainingMs: { w, b }`, `sideToMove`, `serverNow` (integer ms).
 - Breaking changes: add a new field as optional first; remove old fields only after all apps are deployed (expand/contract).
 - Error codes are an enum here; UI text for them lives in `apps/web`.
 - No business logic here beyond validation (refinements like "uci looks like a move" are fine).

@@ -45,6 +45,7 @@ Verified facts (from Lichess source code, not Chess.com), kept here for referenc
 | 28 | Eval shown to players during live game | never in rated; opt-in casual | spec 05 | Play a live game | unverified (believed hidden) |
 | 29 | Clock display tenths | below 20 s | spec 03 | Play | unverified |
 | 30 | Increment applied on first move | config `incrementOnFirstMove` (default false while clocks don't run) | spec 03 | Play a 3\|2 game and watch the clock | unverified |
+| 31 | Flag vs "can the opponent still mate" | Lichess rule ported from scalachess: K+N vs K+Q and K+B vs K+R count as *cannot mate* (draw on flag), although helpmates exist under strict FIDE 6.9 | `packages/chess-core/src/can-still-mate.ts` | Test both positions on Chess.com | unverified |
 
 ## Not copied, on purpose
 Names of features that are Chess.com trademarks or brand language (e.g. "CAPS", product names of their bots), their piece sets, board themes, sounds, icons and page layouts. We use our own names and our own design (`docs/design/DESIGN.md`).

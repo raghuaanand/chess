@@ -23,6 +23,7 @@ me 1200/350 (0 games), opp 1200/50, me wins → r' ≈ 1375.0 (+175), RD' ≈ 24
 RD 50, 100 days, c = 18.1 → `sqrt(50² + 18.1²·100)` ≈ 187.8. RD 50, 400 days → capped at 350.
 
 ## V5 - floor
-110/50 loses to 400/50 → result never below 100.
+110/50 loses to 400/50 → 108. That loss was expected, so the rating barely moves; the floor isn't reached.
+The floor test in `packages/rating` uses a case that really crosses 100 and checks the result is exactly 100.
 
 Rule: once computed, **pin exact integers** in tests so any formula change is visible in review.
