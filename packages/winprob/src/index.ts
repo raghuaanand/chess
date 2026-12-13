@@ -45,3 +45,4 @@ export {
   type EvalGameContext,
 } from './visibility.js'
 export { PLACEHOLDER_MODEL } from './models/placeholder.js'
+export { V2_MODEL, V2_MODEL as DEFAULT_MODEL } from './models/v2.js'

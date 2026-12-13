@@ -8,7 +8,12 @@ export const V1_VERSION = 'v1-lichess-curve'
 
 /** Below this, a side's clock is "nearly out" and a found mate is no longer treated as certain. */
 export const MATE_CLOCK_GUARD_MS = 10_000
-export const MATE_FLOOR = 0.99
+/**
+ * Floor for the mating side's win chance when the engine sees a forced mate and the mater has time.
+ * 0.90, not 0.99: on 365 held-out positions where Stockfish saw mate, the mating side won 89.3 %
+ * (humans miss mates; see models/v2.md).
+ */
+export const MATE_FLOOR = 0.9
 
 export interface PredictOptions {
   /** A loaded v2 model. Without one, the v1 baseline (+ clock nudge) is used. */

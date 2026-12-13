@@ -1,6 +1,6 @@
 import { remainingAt, replay } from '@chess/chess-core'
 import { jobs, type FactPayload } from '@chess/protocol'
-import { canSeeEval, predict, spectatorDelayPlies } from '@chess/winprob'
+import { canSeeEval, predict, spectatorDelayPlies, DEFAULT_MODEL } from '@chess/winprob'
 import type { Ctx } from '../ctx.js'
 import { rooms } from '../keys.js'
 import { isOver, type GameRecord } from '../games/types.js'
@@ -23,19 +23,28 @@ function clocksAt(g: GameRecord, ply: number, now: number): { w: number; b: numb
 
 /** Engine result → win/draw/loss for this game (ratings + clocks), as an `eval:update` payload. */
 export function buildEvalUpdate(g: GameRecord, r: jobs.LiveEvalResult, now: number): EvalUpdate {
-  const fen = r.ply === g.moves.length ? g.fen : replay(g.initialFen, g.moves.slice(0, r.ply).map((m) => m.uci)).fen
+  const fen =
+    r.ply === g.moves.length
+      ? g.fen
+      : replay(
+          g.initialFen,
+          g.moves.slice(0, r.ply).map((m) => m.uci),
+        ).fen
   const tc = g.timeControl
-  const p = predict({
-    eval: { cp: r.score.cp, mate: r.score.mate, wdl: r.score.wdl },
-    fen,
-    ply: r.ply,
-    sideToMove: r.sideToMove,
-    ratingWhite: g.white.rating,
-    ratingBlack: g.black.rating,
-    remainingMs: tc.kind === 'live' ? clocksAt(g, r.ply, now) : null,
-    ...(tc.kind === 'live' ? { baseMs: tc.baseMs, incrementMs: tc.incrementMs } : {}),
-    category: g.category,
-  })
+  const p = predict(
+    {
+      eval: { cp: r.score.cp, mate: r.score.mate, wdl: r.score.wdl },
+      fen,
+      ply: r.ply,
+      sideToMove: r.sideToMove,
+      ratingWhite: g.white.rating,
+      ratingBlack: g.black.rating,
+      remainingMs: tc.kind === 'live' ? clocksAt(g, r.ply, now) : null,
+      ...(tc.kind === 'live' ? { baseMs: tc.baseMs, incrementMs: tc.incrementMs } : {}),
+      category: g.category,
+    },
+    { model: DEFAULT_MODEL },
+  )
   return {
     gameId: g.id,
     ply: r.ply,
@@ -43,7 +52,13 @@ export function buildEvalUpdate(g: GameRecord, r: jobs.LiveEvalResult, now: numb
     ...(r.score.mate !== null ? { mate: r.score.mate } : {}),
     wdl: r.score.wdl,
     depth: r.score.depth,
-    features: { cp: r.score.cp, mate: r.score.mate, wdl: r.score.wdl, depth: r.score.depth, sideToMove: r.sideToMove },
+    features: {
+      cp: r.score.cp,
+      mate: r.score.mate,
+      wdl: r.score.wdl,
+      depth: r.score.depth,
+      sideToMove: r.sideToMove,
+    },
     prob: { w: p.w, d: p.d, l: p.b },
     modelVersion: p.modelVersion,
   }

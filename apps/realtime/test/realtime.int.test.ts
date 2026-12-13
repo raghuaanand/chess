@@ -1,3 +1,4 @@
+import { DEFAULT_MODEL } from '@chess/winprob'
 import { db } from '@chess/db'
 import { jobs, type TimeControl } from '@chess/protocol'
 import { Redis } from 'ioredis'
@@ -320,7 +321,7 @@ describe('live evaluation visibility (spec 05)', () => {
     expect(ev.cp).toBe(35)
     expect(ev.prob.w + ev.prob.d + ev.prob.l).toBeCloseTo(1, 6)
     expect(ev.prob.w).toBeGreaterThan(ev.prob.l)
-    expect(ev.modelVersion).toBe('v1-lichess-curve')
+    expect(ev.modelVersion).toBe(`${DEFAULT_MODEL.name}@${DEFAULT_MODEL.version}`) // trained v2 model in use
     await sleep(200)
     expect(playerEvals).toHaveLength(0)
   })

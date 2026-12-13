@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { extractFeatures, materialFromFen, phaseFromNonPawn, FEATURE_NAMES, buildFeatures } from './features.js'
 import { loadModel, evaluateModel, interpolate, ModelError } from './model.js'
 import { PLACEHOLDER_MODEL } from './models/placeholder.js'
-import { predict, V1_VERSION } from './predict.js'
+import { predict, V1_VERSION, MATE_FLOOR } from './predict.js'
 import type { PredictionInput } from './types.js'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
@@ -152,19 +152,19 @@ describe('predict', () => {
     }
   })
 
-  it('v2 guard: a found mate is ≥ 0.99 unless the mating side is nearly out of time', () => {
+  it('v2 guard: a found mate is ≥ MATE_FLOOR unless the mating side is nearly out of time', () => {
     const mate = predict({ ...base, eval: { mate: 4 } }, { model: PLACEHOLDER_MODEL })
-    expect(mate.w).toBeGreaterThanOrEqual(0.99)
+    expect(mate.w).toBeGreaterThanOrEqual(MATE_FLOOR)
     // A mate the model under-rates is lifted to exactly the floor.
     const weak = predict(
       { ...base, eval: { mate: 4 }, ratingWhite: 400, ratingBlack: 2800 },
       { model: PLACEHOLDER_MODEL },
     )
-    expect(weak.w).toBeCloseTo(0.99, 12)
-    const lowClock = predict(
-      { ...base, eval: { mate: 4 }, remainingMs: { w: 2_000, b: 60_000 } },
-      { model: PLACEHOLDER_MODEL },
-    )
-    expect(lowClock.w).toBeLessThan(0.99)
+    expect(weak.w).toBeCloseTo(MATE_FLOOR, 12)
+    // Under MATE_CLOCK_GUARD_MS the guard is skipped: the result is the model's own output.
+    const lowInput = { ...base, eval: { mate: 4 }, remainingMs: { w: 2_000, b: 60_000 } }
+    const lowClock = predict(lowInput, { model: PLACEHOLDER_MODEL })
+    const raw = evaluateModel(PLACEHOLDER_MODEL, buildFeatures(lowInput, PLACEHOLDER_MODEL.features))
+    expect(lowClock.w).toBeCloseTo(raw.w / (raw.w + raw.d + raw.b), 12)
   })
 })
