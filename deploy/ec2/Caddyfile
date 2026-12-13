@@ -1,0 +1,10 @@
+# One public address: live-game sockets go to realtime, everything else to the website.
+:80 {
+	encode zstd gzip
+	handle /socket.io/* {
+		reverse_proxy 127.0.0.1:4000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

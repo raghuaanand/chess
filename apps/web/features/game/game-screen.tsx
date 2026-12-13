@@ -16,6 +16,7 @@ import { PlayerCard } from './player-card'
 import { GameControls } from './controls'
 import { EndDialog } from './end-dialog'
 import { playSound, setSoundEnabled, soundEnabled } from './sounds'
+import { uuid } from '@/lib/uuid'
 
 function useNow(ms: number): number {
   const [now, setNow] = React.useState(() => Date.now())
@@ -55,7 +56,7 @@ export function GameScreen({ gameId }: { gameId: string }) {
       const st = useGameStore.getState()
       const v = st.view
       if (!v) return
-      const moveId = crypto.randomUUID()
+      const moveId = uuid()
       const ply = v.moves.length
       if (!st.playPending(uci, moveId)) return
       playSound('move')

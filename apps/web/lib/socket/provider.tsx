@@ -35,7 +35,10 @@ export function SocketProvider({ enabled, children }: { enabled: boolean; childr
 
   React.useEffect(() => {
     if (!enabled) return
-    const url = process.env['NEXT_PUBLIC_REALTIME_URL'] ?? 'http://localhost:4000'
+    // 'same-origin': a reverse proxy serves /socket.io on the site's own address (the server's IP may change).
+    // Dot access so Next.js inlines the value at build time.
+    const configured = process.env.NEXT_PUBLIC_REALTIME_URL ?? 'http://localhost:4000'
+    const url = configured === 'same-origin' ? window.location.origin : configured
     const socket: AppSocket = io(url, {
       transports: ['websocket'],
       withCredentials: true,
