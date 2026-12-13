@@ -4,7 +4,9 @@ Every piece set, sound, font and icon set that ships in the app is listed here *
 
 | Asset | Used for | Source URL | Licence | Credit needed | Checked by / date |
 |---|---|---|---|---|---|
-| _(none yet: piece set still to choose; see `docs/design/DESIGN.md`)_ | | | | | |
+| `react-chessboard` default pieces (bundled SVGs, `defaultPieces`) | Board + promotion picker (temporary) | https://github.com/Clariity/react-chessboard (v5.12.4) | Package: MIT. **Artwork origin not stated; VERIFY** (looks like the Cburnett set, which Wikimedia lists under several licences incl. BSD/GPL/GFDL) | Unknown until verified | W1 build, 2026-12-13: replace with a confirmed CC0/MIT set before launch |
+| Lucide icons | UI icons | https://lucide.dev | ISC | No | 2026-12-13 |
+| Inter, JetBrains Mono (via `next/font/google`) | UI and notation fonts | Google Fonts | OFL-1.1 | No | 2026-12-13 |
 
 ## Rules
 

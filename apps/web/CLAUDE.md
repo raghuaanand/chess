@@ -14,7 +14,7 @@ app/
   game/[id]/page.tsx              live game (client board + clocks)
   review/[id]/page.tsx            post-game review
   practice/…                      Practice Arena
-  profile/[username]/page.tsx     profile, ratings, history, "Challenge" button
+  u/[username]/page.tsx           profile, ratings, history, "Challenge" button (/profile/:u redirects here)
   friends/page.tsx                friends + online status + search
   settings/…
   api/…/route.ts                  REST handlers (search, friends, games, reviews, live-token)
@@ -47,6 +47,8 @@ pnpm --filter @chess/web e2e        # needs pnpm dev + docker compose up
 - Playwright: `e2e/challenge-and-play.spec.ts` uses two browser contexts (two users) to invite, accept, play to mate, check result and open review.
 
 ## Gotchas
+- Next.js 16 changed APIs (e.g. `params`/`searchParams` are Promises, `middleware` is now `proxy`). Its own docs ship in `node_modules/next/dist/docs/`; read them before relying on memory.
+- The owner's shell exports `DATABASE_URL`/`REDIS_URL` for unrelated services. Never let the app use them: the root `.env` must win (see `next.config.ts`).
 - `react-chessboard` must be given a FEN from the store, not hold its own state, or premoves and server corrections fight.
 - Promotion: open our picker before sending the move; send the move as UCI with the promotion letter.
 - Background tabs throttle timers. Recompute clocks from timestamps on `visibilitychange`.

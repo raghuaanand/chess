@@ -1,0 +1,130 @@
+/*
+ * Design tokens — the code form of docs/design/DESIGN.md.
+ * Dark is the default theme; add class "light" (or data-theme="light") on <html> for light.
+ * Raw colour values live ONLY here and in theme/board.ts.
+ */
+:root,
+.dark {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --surface: #12151c;
+  --elevated: #1a1e27;
+  --border: #262b36;
+  --text: #e8eaf0;
+  --muted: #9aa1b2;
+  --accent: #7c6cff;
+  --accent-contrast: #ffffff;
+  --success: #3dd68c;
+  --warning: #f5b84a;
+  --danger: #ff5d6c;
+  --focus-ring: #a99fff;
+
+  --board-light: #d9dee8;
+  --board-dark: #7a8599;
+  --hl-last-move: rgba(124, 108, 255, 0.38);
+  --hl-check: radial-gradient(circle, #ff5d6c 0%, rgba(255, 93, 108, 0.55) 35%, transparent 72%);
+  --hl-premove: rgba(245, 184, 74, 0.45);
+  --hl-selected: rgba(124, 108, 255, 0.55);
+  --legal-dot: rgba(11, 13, 18, 0.28);
+  --arrow-best: rgba(61, 214, 140, 0.8);
+  --eval-white: #f2f3f7;
+  --eval-black: #1c1f27;
+  --eval-draw: #8a90a0;
+
+  --class-brilliant: #2ec4e0;
+  --class-great: #5a8dff;
+  --class-best: #3dd68c;
+  --class-excellent: #7bd88f;
+  --class-good: #a3c9a8;
+  --class-book: #c2a27a;
+  --class-inaccuracy: #f2c94c;
+  --class-mistake: #f2994a;
+  --class-miss: #ff7a90;
+  --class-blunder: #ff4d5e;
+  --class-forced: #8a90a0;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --glow-accent: 0 0 0 1px var(--accent), 0 0 24px rgba(124, 108, 255, 0.35);
+
+  --ease-piece: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-bar: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --dur-piece: 150ms;
+  --dur-modal: 180ms;
+  --dur-bar: 300ms;
+}
+
+.light,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --border: #e4e4e0;
+  --text: #14161b;
+  --muted: #5b6170;
+  --accent: #5b4be8;
+  --accent-contrast: #ffffff;
+  --success: #14965a;
+  --warning: #b7791f;
+  --danger: #d32f45;
+  --focus-ring: #5b4be8;
+  --board-light: #e9e4d8;
+  --board-dark: #a48c6a;
+  --hl-last-move: rgba(91, 75, 232, 0.3);
+  --eval-white: #ffffff;
+  --eval-black: #2a2d35;
+  --eval-draw: #9aa0ae;
+  --shadow-1: 0 1px 2px rgba(20, 22, 27, 0.08);
+  --shadow-2: 0 8px 24px rgba(20, 22, 27, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-piece: 0ms;
+    --dur-modal: 100ms;
+    --dur-bar: 0ms;
+  }
+}
+
+/* Tailwind v4 theme bridge: utilities like bg-surface, text-muted, border-border, rounded-md. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-focus-ring: var(--focus-ring);
+  --color-eval-white: var(--eval-white);
+  --color-eval-black: var(--eval-black);
+  --color-eval-draw: var(--eval-draw);
+  --color-class-brilliant: var(--class-brilliant);
+  --color-class-great: var(--class-great);
+  --color-class-best: var(--class-best);
+  --color-class-excellent: var(--class-excellent);
+  --color-class-good: var(--class-good);
+  --color-class-book: var(--class-book);
+  --color-class-inaccuracy: var(--class-inaccuracy);
+  --color-class-mistake: var(--class-mistake);
+  --color-class-miss: var(--class-miss);
+  --color-class-blunder: var(--class-blunder);
+  --color-class-forced: var(--class-forced);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
