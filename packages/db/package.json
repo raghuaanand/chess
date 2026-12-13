@@ -1,26 +1,36 @@
 {
-  "name": "@repo/db",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "db:generate":"prisma generate",
-    "db:push": "prisma db push --skip-generate",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "db:dev": "npx prisma migrate dev && npx prisma generate",
-    "db:seed": "prisma db seed"
-  },
-  "prisma": {
-    "seed": "ts-node prisma/seed.ts"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@prisma/client": "5.12.1",
-    "prisma": "^5.12.0"
-  },
+  "name": "@chess/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
   "exports": {
-    "./client": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "deploy": "prisma migrate deploy",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint src",
+    "seed": "node dist/seed.js",
+    "import:openings": "node scripts/import-openings.ts",
+    "import:library": "node scripts/import-library.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "pg": "^8.16.0",
+    "@chess/env": "workspace:*"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1",
+    "@types/pg": "^8.15.0",
+    "@types/node": "^24.0.0",
+    "@chess/chess-core": "workspace:*"
   }
 }

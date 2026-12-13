@@ -1,0 +1,18 @@
+[Unit]
+Description=Chess platform (web, realtime, analysis via pm2)
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/chess
+Environment=PATH=/opt/node/bin:/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+ExecStartPre=/home/ubuntu/chess/deploy/ec2/set-public-url.sh
+ExecStart=/opt/node/bin/pm2-runtime start /home/ubuntu/chess/deploy/ec2/ecosystem.config.cjs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

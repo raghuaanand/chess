@@ -1,0 +1,28 @@
+{
+  "name": "@chess/analysis",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "node --watch dist/worker.js",
+    "start": "node dist/worker.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --exclude '**/*.engine.test.ts'",
+    "test:engine": "vitest run engine.test",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@chess/db": "workspace:*",
+    "@chess/protocol": "workspace:*",
+    "@chess/review": "workspace:*",
+    "@chess/winprob": "workspace:*",
+    "@chess/chess-core": "workspace:*",
+    "bullmq": "^5.12.4",
+    "ioredis": "^5.6.1",
+    "@chess/env": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

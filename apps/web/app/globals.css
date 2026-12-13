@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+@import '@chess/ui/tokens.css';
+
+/* Scan the shared UI package for class names. */
+@source '../../../packages/ui/src';
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+  }
+  body {
+    @apply min-h-dvh font-sans antialiased;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+  }
+}

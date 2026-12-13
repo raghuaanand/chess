@@ -36,3 +36,32 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# More env files (keep .env.example)
+.env.*
+!.env.example
+
+# Python (tools/winprob-training)
+.venv/
+__pycache__/
+*.pyc
+tools/winprob-training/data/
+tools/winprob-training/artifacts/
+
+# Engine binaries and big downloads
+*.pgn.zst
+*.nnue
+stockfish/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Local engine binary (download: see apps/analysis/CLAUDE.md)
+bin/
+
+# Downloaded datasets (see packages/db/scripts)
+data/
