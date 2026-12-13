@@ -1,6 +1,6 @@
 # Chess platform: build plan
 
-> Status: planning (2026-12-13). Branch `platform-rebuild`. The old 100xdevs demo was removed from this branch; it is still in `main`'s history (commit `605c119`).
+> Status: building Phase 0 (2026-12-13). Branch `platform-rebuild`. The old 100xdevs demo was removed from this branch; it is still in `main`'s history (commit `605c119`).
 > Product details live in `docs/features/`. Architecture in `docs/architecture.md`. Decisions in `docs/decisions/`.
 
 ## 1. What we are building
@@ -109,12 +109,13 @@ Each phase ends with something a person can use, plus tests. Phases 0 to 3 are t
 - Fair play basics: engine-use statistics (accuracy vs rating), rate limits, reporting.
 - Monitoring, backups, Docker deploy, privacy and terms pages.
 
-## 5. Open product decisions (need the owner's call)
+## 5. Product decisions (owner approved 2026-12-13)
 
-1. **Win probability during your own game.** A live win % shown to the *players* works like an engine hint: if your opponent blunders, the jump tells you to look for a tactic. Chess.com hides evaluation from players during live games. **Recommendation:** show it to spectators, in review and in practice; in friend games let both players switch it on together before the game (and then the game is unrated). Built behind a setting so either choice is easy.
-2. **Starting ratings for each sign-up level.** The defaults are in `docs/features/01-accounts-onboarding-rating.md` and need checking against Chess.com (they block automated reading of their help pages).
-3. **Mobile app.** The old demo had a React Native app. Plan: a responsive web app first; a native app after Phase 6.
-4. **Coach explanations in review.** We could add plain-English "why this was a mistake" notes using an LLM. Optional; costs per review.
+1. **Win probability during your own game.** It works like an engine hint, so it is **never shown to players of a rated game in progress**. It is shown to spectators, in review and in practice. In friend games both players can switch it on together before the game starts, and that game is then **unrated**. Exact rules: `docs/features/05-win-probability.md`.
+2. **Starting ratings for each sign-up level.** Use the defaults (New to chess 400, Beginner 800, Intermediate 1200, Advanced 1600). They live in config (`packages/rating`), so they can change later without a migration. Provisional until 5 rated games in a category (fixed rule).
+3. **Mobile app.** Responsive web app first; a native app after Phase 6.
+4. **Coach explanations in review.** Not in the first build. Revisit after Phase 4.
+5. **Open-source tools.** Any open-source tool or engine may be used, within root `CLAUDE.md` rule 7. Stockfish runs only on our servers as a separate process.
 
 ## 6. How we work (summary; details in `CLAUDE.md`)
 
