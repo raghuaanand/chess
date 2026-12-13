@@ -26,5 +26,6 @@ export async function playerInfo(ctx: Ctx, userId: string, category: Category): 
     username: user.displayUsername ?? user.username ?? 'player',
     rating: Math.round(r.rating),
     provisional: isProvisional(r.gamesPlayed),
+    rd: Math.max(0, Math.round(r.rd)),
   }
 }

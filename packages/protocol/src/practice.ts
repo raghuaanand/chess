@@ -10,9 +10,20 @@ export const PracticeJoinAck = z.object({
   practiceId: PracticeId,
   initialFen: Fen,
   moves: z.array(Uci),
+  sans: z.array(San).optional(),
   fen: Fen,
   ply: Ply,
   level: PracticeLevel,
+  /** The user's colour. */
+  colour: z.enum(['w', 'b']).optional(),
+  mode: z.enum(['free', 'replay']).optional(),
+  status: z.enum(['active', 'ended']).optional(),
+  result: Result.optional(),
+  termination: Termination.optional(),
+  /** Replay mode. */
+  onBook: z.boolean().optional(),
+  deviation: z.object({ ply: Ply, realSan: San }).optional(),
+  libraryGameId: z.string().optional(),
 })
 
 export const PracticeMove = z.object({ practiceId: PracticeId, ply: Ply, uci: Uci })

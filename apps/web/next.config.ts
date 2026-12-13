@@ -11,7 +11,7 @@ const config: NextConfig = {
   // @chess/ui ships TypeScript source; the other workspace packages ship built dist/.
   transpilePackages: ['@chess/ui'],
   // Prisma (generated client + pg driver) and Redis stay as Node requires on the server.
-  serverExternalPackages: ['@chess/db', '@prisma/client', '@prisma/adapter-pg', 'pg', 'ioredis'],
+  serverExternalPackages: ['@chess/db', '@prisma/client', '@prisma/adapter-pg', 'pg', 'ioredis', 'bullmq'],
   async redirects() {
     return [{ source: '/profile/:username', destination: '/u/:username', permanent: true }]
   },

@@ -26,15 +26,17 @@ interface Pair {
 }
 
 /** A challenges B (A plays white), B accepts, both join the game room. */
-async function startGame(opts: { tc?: TimeControl; rated?: boolean } = {}): Promise<Pair> {
+async function startGame(opts: { tc?: TimeControl; rated?: boolean; evalOptIn?: boolean } = {}): Promise<Pair> {
   const a = await h.makeUser()
   const b = await h.makeUser()
   const ca = await h.connect(a)
   const cb = await h.connect(b)
   const received = next(cb, 'challenge:received')
-  const created = await ack(ca, 'challenge:create', { toUserId: b.id, timeControl: opts.tc ?? BLITZ, colour: 'w', rated: opts.rated ?? false })
+  const created = await ack(ca, 'challenge:create', { toUserId: b.id, timeControl: opts.tc ?? BLITZ, colour: 'w', rated: opts.rated ?? false, ...(opts.evalOptIn ? { evalOptIn: true } : {}) })
   expect(created.ok).toBe(true)
   const { challenge } = await received
+  expect(challenge.evalOptIn).toBe(opts.evalOptIn === true)
+  expect(challenge.from.rd).toBeTypeOf('number')
   const startA = next(ca, 'game:start')
   const startB = next(cb, 'game:start')
   const accepted = await ack(cb, 'challenge:accept', { challengeId: challenge.challengeId })
@@ -67,7 +69,7 @@ describe('challenge → rated game → checkmate', () => {
     const created = await ack(ca, 'challenge:create', { toUserId: b.id, timeControl: BLITZ, colour: 'b', rated: true })
     expect(created.ok).toBe(true)
     const { challenge } = await received
-    expect(challenge.from).toEqual({ userId: a.id, username: a.username, rating: 800, provisional: true })
+    expect(challenge.from).toEqual({ userId: a.id, username: a.username, rating: 800, provisional: true, rd: 350 })
     expect(challenge.rated).toBe(true)
 
     const updatedA = next(ca, 'challenge:updated')
@@ -321,6 +323,27 @@ describe('live evaluation visibility (spec 05)', () => {
     expect(ev.modelVersion).toBe('v1-lichess-curve')
     await sleep(200)
     expect(playerEvals).toHaveLength(0)
+  })
+  it('players of an opted-in casual game get live evals (spec 05, owner decision)', async () => {
+    const p = await startGame({ rated: false, evalOptIn: true })
+    const joined = await ack(p.white, 'game:join', { gameId: p.gameId })
+    expect(joined.ok && joined.state.evalVisible).toBe(true)
+    expect(await ack(p.white, 'eval:subscribe', { gameId: p.gameId })).toEqual({ ok: true })
+    await play(p, ['e2e4'])
+    const got = next(p.white, 'eval:update', (e) => e.ply === 1)
+    const pub = new Redis(REDIS_URL)
+    const result = { gameId: p.gameId, ply: 1, sideToMove: 'b', score: { cp: 30, mate: null, wdl: { w: 50, d: 920, l: 30 }, depth: 14, bestUci: 'e7e5' } }
+    await pub.publish(`${h.prefix}${jobs.CHANNELS.liveEvalResult}`, JSON.stringify(result))
+    const ev = await got
+    pub.disconnect()
+    expect(ev.cp).toBe(30)
+  })
+
+  it('a casual game without opt-in hides evals from players; rated + opt-in is refused', async () => {
+    const p = await startGame({ rated: false })
+    expect(await ack(p.white, 'eval:subscribe', { gameId: p.gameId })).toMatchObject({ ok: false, code: 'EVAL_NOT_VISIBLE' })
+    const r = await ack(p.white, 'challenge:create', { toUserId: p.blackUser.id, timeControl: BLITZ, colour: 'w', rated: true, evalOptIn: true })
+    expect(r.ok).toBe(false)
   })
 })
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { displayRemaining, formatClock } from './clock'
 import { kingSquare, piecesFromFen, sideToMove } from './fen'
+import { evalLabel } from './eval-bar'
+import { CLASS_ORDER, CLASS_STYLE } from './classification'
 
 describe('formatClock', () => {
   it.each([
@@ -36,5 +38,23 @@ describe('fen helpers', () => {
     expect(p.get('e4')).toBeUndefined()
     expect(sideToMove(start)).toBe('w')
     expect(kingSquare(start, 'b')).toBe('e8')
+  })
+})
+
+
+describe('evalLabel', () => {
+  it('formats centipawns and mates from White’s view', () => {
+    expect(evalLabel(123, null)).toBe('+1.2')
+    expect(evalLabel(-50, undefined)).toBe('-0.5')
+    expect(evalLabel(0, null)).toBe('0.0')
+    expect(evalLabel(null, 3)).toBe('M3')
+    expect(evalLabel(400, -2)).toBe('-M2')
+    expect(evalLabel(null, null)).toBe('')
+  })
+})
+
+describe('classification styles', () => {
+  it('cover every review class with a token colour', () => {
+    for (const c of CLASS_ORDER) expect(CLASS_STYLE[c]?.colour).toBe(`var(--class-${c})`)
   })
 })

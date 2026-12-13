@@ -60,8 +60,12 @@ function ChallengeCard({ c }: { c: ChallengeView }) {
     c.rated && mine
       ? ratingChangePreview(
           { rating: mine.rating, rd: mine.rd, gamesPlayed: mine.gamesPlayed },
-          // The challenger's RD isn't sent; approximate from the provisional flag (display only).
-          { rating: c.from.rating, rd: c.from.provisional ? 250 : 80, gamesPlayed: c.from.provisional ? 0 : 5 },
+          // Exact when the server sends the challenger's RD; older servers: approximate from the provisional flag.
+          {
+            rating: c.from.rating,
+            rd: c.from.rd ?? (c.from.provisional ? 250 : 80),
+            gamesPlayed: c.from.provisional ? 0 : 5,
+          },
         )
       : null
 
@@ -96,6 +100,9 @@ function ChallengeCard({ c }: { c: ChallengeView }) {
         <span className="font-medium tabular-nums">{formatTimeControl(c.timeControl)}</span> · {c.rated ? 'Rated' : 'Casual'} ·{' '}
         {COLOUR_TEXT[c.colour]}
       </p>
+      {c.evalOptIn ? (
+        <p className="mt-1 text-xs font-medium text-accent">Live win % ON for both players (accepting agrees to it)</p>
+      ) : null}
       {preview ? (
         <p className="mt-1 text-xs text-muted tabular-nums">
           ≈ win <span className="text-success">+{preview.win}</span> · draw {preview.draw >= 0 ? '+' : ''}

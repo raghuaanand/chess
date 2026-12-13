@@ -13,6 +13,8 @@ export interface NewGame {
   blackId: string
   timeControl: TimeControl
   rated: boolean
+  /** Both players agreed to live win % (casual only, spec 05). */
+  evalOptIn?: boolean
   challengeId?: string
 }
 
@@ -36,7 +38,7 @@ export async function createGame(ctx: Ctx, input: NewGame, id = newGameId()): Pr
     timeControl: tc,
     category,
     rated: input.rated,
-    evalOptIn: false,
+    evalOptIn: input.evalOptIn === true && !input.rated,
     initialFen: STARTING_FEN,
     fen: STARTING_FEN,
     sideToMove: 'w',

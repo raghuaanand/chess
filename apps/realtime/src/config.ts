@@ -35,6 +35,15 @@ export interface RealtimeConfig {
   autoTimers: boolean
 }
 
+/** 'false' / '0' / 'no' → false; 'true' / '1' / 'yes' → true; anything else → fallback. */
+export function parseBool(v: string | undefined, fallback: boolean): boolean {
+  if (v === undefined) return fallback
+  const s = v.trim().toLowerCase()
+  if (['false', '0', 'no', 'off'].includes(s)) return false
+  if (['true', '1', 'yes', 'on'].includes(s)) return true
+  return fallback
+}
+
 export function defaultConfig(overrides: Partial<RealtimeConfig> = {}): RealtimeConfig {
   return {
     port: Number(process.env['REALTIME_PORT'] ?? 4000),
@@ -59,7 +68,8 @@ export function defaultConfig(overrides: Partial<RealtimeConfig> = {}): Realtime
     liveEvalMovetimeMs: 150,
     liveEvalBudgetMs: 2_000,
     practiceMoveTimeoutMs: 10_000,
-    ratedNeedsVerifiedEmail: true,
+    // Dev has no email service: RATED_REQUIRES_VERIFIED_EMAIL=false lets unverified users play rated games.
+    ratedNeedsVerifiedEmail: parseBool(process.env['RATED_REQUIRES_VERIFIED_EMAIL'], true),
     autoTimers: true,
     ...overrides,
   }

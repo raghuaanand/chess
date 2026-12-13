@@ -162,7 +162,24 @@ export function registerPracticeHandlers(ctx: Ctx, socket: AppSocket, limiter: R
     await socket.join(rooms.practice(practiceId))
     const state = replay(p.initialFen, p.moves)
     if (p.status === 'active' && state.sideToMove !== p.userColour) void computerTurn(ctx, practiceId)
-    return { ok: true, practiceId, initialFen: p.initialFen, moves: p.moves, fen: state.fen, ply: p.moves.length, level: p.level }
+    return {
+      ok: true,
+      practiceId,
+      initialFen: p.initialFen,
+      moves: p.moves,
+      sans: p.sans,
+      fen: state.fen,
+      ply: p.moves.length,
+      level: p.level,
+      colour: p.userColour,
+      mode: p.mode,
+      status: p.status,
+      ...(p.result ? { result: p.result } : {}),
+      ...(p.termination ? { termination: p.termination } : {}),
+      ...(p.replay ? { onBook: p.replay.onBook } : {}),
+      ...(p.replay?.deviation ? { deviation: p.replay.deviation } : {}),
+      ...(p.replay?.libraryGameId ? { libraryGameId: p.replay.libraryGameId } : {}),
+    }
   })
 
   on(ctx, socket, limiter, 'practice:move', async ({ practiceId, ply, uci }) => {

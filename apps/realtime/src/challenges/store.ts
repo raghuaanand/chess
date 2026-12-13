@@ -11,6 +11,8 @@ export interface ChallengeRecord {
   timeControl: TimeControl
   colour: 'w' | 'b' | 'random'
   rated: boolean
+  /** Casual game with live win % for both players (spec 05; accepting = consent). */
+  evalOptIn?: boolean
   status: ChallengeStatus
   createdAt: number
   expiresAt: number
@@ -25,6 +27,7 @@ export const toView = (c: ChallengeRecord): ChallengeView => ({
   timeControl: c.timeControl,
   colour: c.colour,
   rated: c.rated,
+  evalOptIn: c.evalOptIn === true,
   status: c.status,
   createdAt: c.createdAt,
   expiresAt: c.expiresAt,

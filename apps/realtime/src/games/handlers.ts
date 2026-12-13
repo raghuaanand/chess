@@ -243,7 +243,7 @@ async function acceptRematch(ctx: Ctx, gameId: string, c: Colour): Promise<strin
   if (!res.id || !res.g) return reject('REMATCH_UNAVAILABLE')
   if (res.create) {
     const old = res.g
-    await createGame(ctx, { whiteId: playerOf(old, 'b').userId, blackId: playerOf(old, 'w').userId, timeControl: old.timeControl, rated: old.rated }, newId)
+    await createGame(ctx, { whiteId: playerOf(old, 'b').userId, blackId: playerOf(old, 'w').userId, timeControl: old.timeControl, rated: old.rated, evalOptIn: old.evalOptIn }, newId)
   }
   return res.id
 }

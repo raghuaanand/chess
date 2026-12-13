@@ -48,13 +48,20 @@ function ChallengeForm({ user, onDone }: { user: { userId: string; username: str
   const [tc, setTc] = React.useState<TimeControl>(DEFAULT_TC)
   const [colour, setColour] = React.useState<ColourPick>('random')
   const [rated, setRated] = React.useState(true)
+  const [evalOptIn, setEvalOptIn] = React.useState(false)
   const [sending, setSending] = React.useState(false)
   const outgoing = useChallengeStore((s) => s.outgoing)
   const mine = outgoing?.toUserId === user.userId ? outgoing : null
 
   const send = async () => {
     setSending(true)
-    const res = await sendCommand(socket, 'challenge:create', { toUserId: user.userId, timeControl: tc, colour, rated })
+    const res = await sendCommand(socket, 'challenge:create', {
+      toUserId: user.userId,
+      timeControl: tc,
+      colour,
+      rated: rated && !evalOptIn,
+      ...(evalOptIn ? { evalOptIn: true } : {}),
+    })
     setSending(false)
     if (!res.ok) return toast.error(errorText(res.code, res.message))
     useChallengeStore.getState().setOutgoing({
@@ -103,7 +110,26 @@ function ChallengeForm({ user, onDone }: { user: { userId: string; username: str
           <span className="font-medium">Rated</span>
           <span className="block text-muted">Rated games change both ratings.</span>
         </span>
-        <Switch checked={rated} onCheckedChange={setRated} aria-label="Rated" />
+        <Switch
+          checked={rated && !evalOptIn}
+          disabled={evalOptIn}
+          onCheckedChange={setRated}
+          aria-label="Rated"
+        />
+      </label>
+      <label className="flex items-center justify-between gap-3 text-sm">
+        <span>
+          <span className="font-medium">Live win %</span>
+          <span className="block text-muted">Both of you see who is winning during the game. Makes the game casual.</span>
+        </span>
+        <Switch
+          checked={evalOptIn}
+          onCheckedChange={(on: boolean) => {
+            setEvalOptIn(on)
+            if (on) setRated(false)
+          }}
+          aria-label="Live win percentage"
+        />
       </label>
       <Button className="w-full" size="lg" disabled={!connected || sending} onClick={send}>
         {sending ? 'Sending…' : connected ? `Send challenge · ${formatTimeControl(tc)}` : 'Connecting to game server…'}

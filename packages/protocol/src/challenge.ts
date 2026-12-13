@@ -18,6 +18,8 @@ export const ChallengeView = z.object({
   timeControl: TimeControl,
   colour: ColourChoice,
   rated: z.boolean(),
+  /** Casual game with live win % for both players; accepting the challenge = the recipient's consent (spec 05). */
+  evalOptIn: z.boolean().optional(),
   status: ChallengeStatus,
   createdAt: ServerTime,
   expiresAt: ServerTime,
@@ -25,12 +27,16 @@ export const ChallengeView = z.object({
 export type ChallengeView = z.infer<typeof ChallengeView>
 
 // challenge:create → ack { challengeId, expiresAt }
-export const ChallengeCreate = z.object({
-  toUserId: UserId,
-  timeControl: TimeControl,
-  colour: ColourChoice,
-  rated: z.boolean(),
-})
+export const ChallengeCreate = z
+  .object({
+    toUserId: UserId,
+    timeControl: TimeControl,
+    colour: ColourChoice,
+    rated: z.boolean(),
+    /** Live win % for both players. Only for casual games (owner decision, spec 05). */
+    evalOptIn: z.boolean().optional(),
+  })
+  .refine((c) => !(c.rated && c.evalOptIn), { message: 'live win % is only allowed in casual games', path: ['evalOptIn'] })
 export const ChallengeCreateAck = z.object({ challengeId: ChallengeId, expiresAt: ServerTime })
 
 // challenge:cancel (sender only)

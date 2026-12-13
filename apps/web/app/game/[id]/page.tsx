@@ -1,11 +1,11 @@
+import type { Metadata } from 'next'
 import { requirePageUser } from '@/lib/auth/session'
-import { GamePlaceholder } from './game-placeholder'
+import { GameScreen } from '@/features/game/game-screen'
 
-export const metadata = { title: 'Game' }
+export const metadata: Metadata = { title: 'Game' }
 
-/** Placeholder: the live game screen (board, clocks, moves, actions) is built by W2. */
 export default async function GamePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   await requirePageUser(`/game/${id}`)
-  return <GamePlaceholder gameId={id} />
+  return <GameScreen gameId={id} />
 }

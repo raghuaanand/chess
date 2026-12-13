@@ -28,7 +28,8 @@ function createAuth() {
       window: 60,
       max: 100,
       customRules: {
-        '/sign-up/email': { window: 3600, max: 5 },
+        // AUTH_SIGNUP_RATE_MAX raises the per-IP sign-up limit for local e2e runs (default 5 an hour).
+        '/sign-up/email': { window: 3600, max: Number(process.env['AUTH_SIGNUP_RATE_MAX'] ?? 5) || 5 },
         '/sign-in/email': { window: 900, max: 10 },
       },
     },

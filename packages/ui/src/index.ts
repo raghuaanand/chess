@@ -24,3 +24,6 @@ export { Clock, formatClock, displayRemaining, useDisplayClock, type ClockSnapsh
 export { PresenceDot, RatingChip, Spinner, EmptyState, type Presence } from './chess/bits'
 export { TimeControlPicker } from './chess/time-control-picker'
 export { piecesFromFen, sideToMove, kingSquare } from './chess/fen'
+export { EvalBar, WinProbPanel, evalLabel } from './chess/eval-bar'
+export { MoveList, MoveNav, type MoveMark } from './chess/move-list'
+export { CLASS_STYLE, CLASS_ORDER } from './chess/classification'

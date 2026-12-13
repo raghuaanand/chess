@@ -1,13 +1,9 @@
-import { Card, CardTitle } from '@chess/ui'
+import { requirePageUser } from '@/lib/auth/session'
+import { PracticeStartScreen } from '@/features/practice/start-screen'
 
 export const metadata = { title: 'Practice Arena' }
 
-/** Placeholder: built by W2 (spec 07). */
-export default function PracticePage() {
-  return (
-    <Card>
-      <CardTitle>Practice Arena</CardTitle>
-      <p className="mt-2 text-sm text-muted">Start from any position or a real game and play on against the computer. Coming next.</p>
-    </Card>
-  )
+export default async function PracticePage() {
+  await requirePageUser('/practice')
+  return <PracticeStartScreen />
 }

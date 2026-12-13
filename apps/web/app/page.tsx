@@ -32,9 +32,14 @@ export default async function HomePage() {
               <Target className="size-5 text-accent" /> Practice
             </CardTitle>
             <CardDescription className="mt-1">Start from any position or a real game, and play on against the computer.</CardDescription>
-            <Link href="/practice" className="mt-4 inline-block text-sm text-accent hover:underline">
-              Open Practice Arena →
-            </Link>
+            <div className="mt-4 flex gap-4 text-sm">
+              <Link href="/practice" className="text-accent hover:underline">
+                Open Practice Arena →
+              </Link>
+              <Link href="/practice/library" className="text-accent hover:underline">
+                Game library →
+              </Link>
+            </div>
           </Card>
         </div>
         <Card>

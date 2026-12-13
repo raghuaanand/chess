@@ -46,8 +46,9 @@ async function withStartLocks<T>(ctx: Ctx, userIds: string[], fn: () => Promise<
 export function registerChallengeHandlers(ctx: Ctx, socket: AppSocket, limiter: RateLimiter) {
   const me = socket.data.userId
 
-  on(ctx, socket, limiter, 'challenge:create', async ({ toUserId, timeControl, colour, rated }) => {
+  on(ctx, socket, limiter, 'challenge:create', async ({ toUserId, timeControl, colour, rated, evalOptIn }) => {
     if (toUserId === me) reject('NOT_ALLOWED')
+    if (rated && evalOptIn) reject('NOT_ALLOWED') // also refused by the protocol schema
     if (!isAllowedTimeControl(timeControl)) reject('INVALID_TIME_CONTROL')
     const users = await ctx.db.user.findMany({
       where: { id: { in: [me, toUserId] } },
@@ -78,6 +79,7 @@ export function registerChallengeHandlers(ctx: Ctx, socket: AppSocket, limiter: 
       timeControl,
       colour,
       rated,
+      ...(evalOptIn && !rated ? { evalOptIn: true } : {}),
       status: 'pending',
       createdAt: now,
       expiresAt: now + ttl,
@@ -154,7 +156,14 @@ async function acceptNow(ctx: Ctx, challengeId: string, me: string, live: boolea
   const [whiteId, blackId] = senderColour === 'w' ? [done.from.userId, me] : [me, done.from.userId]
   await createGame(
     ctx,
-    { whiteId, blackId, timeControl: done.timeControl, rated: done.rated, challengeId },
+    {
+      whiteId,
+      blackId,
+      timeControl: done.timeControl,
+      rated: done.rated,
+      evalOptIn: done.evalOptIn === true && !done.rated,
+      challengeId,
+    },
     gameId,
   )
   if (done.timeControl.kind === 'live') {

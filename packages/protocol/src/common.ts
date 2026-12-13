@@ -132,6 +132,8 @@ export const PlayerInfo = z.object({
   username: Username,
   rating: z.int(),
   provisional: z.boolean(),
+  /** Glicko RD (rounded), so clients can preview exact rating changes. */
+  rd: z.int().nonnegative().optional(),
 })
 export type PlayerInfo = z.infer<typeof PlayerInfo>
 
