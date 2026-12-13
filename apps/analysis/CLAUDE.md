@@ -21,6 +21,19 @@ src/
 test/
 ```
 
+## Getting the engine (local)
+```bash
+mkdir -p bin/sf19 && cd bin/sf19
+gh release download sf_19 --repo official-stockfish/Stockfish --pattern 'stockfish-linux-x86-64-universal.tar.gz'
+tar -xzf stockfish-linux-x86-64-universal.tar.gz && cd .. && ln -sf sf19/stockfish/stockfish-linux-x86-64-universal stockfish
+```
+`bin/` is git-ignored. `STOCKFISH_PATH` in the root `.env` is resolved from the **repo root** when relative. Stockfish 19: `UCI_Elo` 1320–3190.
+
+## How results flow back
+- `live-eval` → publishes `LiveEvalResult` on `jobs.CHANNELS.liveEvalResult` (White POV, cp clamped ±1000, `wdl` = white win / draw / white loss ‰).
+- `review` → upserts `Review` (`summary` JSON holds counts, graph, tooShort) and publishes `{ gameId }` on `jobs.CHANNELS.reviewReady`.
+- `practice-move` → returns `PracticeMoveResult` as the BullMQ job result (realtime waits for it).
+
 ## Engine settings (defaults, tune with measurements)
 | job | budget | multipv | notes |
 |---|---|---|---|

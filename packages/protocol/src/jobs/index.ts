@@ -66,3 +66,10 @@ export const PracticeMoveResult = z.object({ practiceId: PracticeId, ply: Ply, u
 
 export const ReviewReady = z.object({ gameId: GameId })
 export type ReviewReady = z.infer<typeof ReviewReady>
+
+export type LiveEvalJob = z.infer<typeof LiveEvalJob>
+export type EngineScore = z.infer<typeof EngineScore>
+export type LiveEvalResult = z.infer<typeof LiveEvalResult>
+export type ReviewJob = z.infer<typeof ReviewJob>
+export type PracticeMoveJob = z.infer<typeof PracticeMoveJob>
+export type PracticeMoveResult = z.infer<typeof PracticeMoveResult>

@@ -22,11 +22,17 @@ export class Engine {
   private listeners: ((line: string) => void)[] = []
   name = 'stockfish'
   private dead = false
+  private startError: Error | null = null
 
   private constructor(private readonly path: string, private readonly options: Record<string, string | number>) {
     this.proc = spawn(path, [], { stdio: 'pipe' })
     this.proc.on('exit', () => {
       this.dead = true
+    })
+    this.proc.on('error', (err) => {
+      this.dead = true
+      this.startError = err
+      for (const fn of [...this.listeners]) fn('__engine_error__')
     })
     createInterface({ input: this.proc.stdout }).on('line', (l) => {
       for (const fn of [...this.listeners]) fn(l)
@@ -44,6 +50,7 @@ export class Engine {
   }
 
   private send(cmd: string): void {
+    if (this.dead) return
     this.proc.stdin.write(cmd + '\n')
   }
 
@@ -66,11 +73,16 @@ export class Engine {
   }
 
   private async handshake(): Promise<void> {
-    const idLine = this.waitFor((l) => l === 'uciok', (l) => {
-      if (l.startsWith('id name ')) this.name = l.slice(8).trim()
-    })
+    const idLine = this.waitFor(
+      (l) => l === 'uciok' || l === '__engine_error__',
+      (l) => {
+        if (l.startsWith('id name ')) this.name = l.slice(8).trim()
+      },
+      10_000,
+    )
     this.send('uci')
     await idLine
+    if (this.startError) throw new Error(`cannot start engine at ${this.path}: ${this.startError.message}`)
     const opts = { Threads: 1, Hash: 64, UCI_ShowWDL: 'true', ...this.options }
     for (const [k, v] of Object.entries(opts)) this.send(`setoption name ${k} value ${v}`)
     await this.ready()
