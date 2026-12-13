@@ -3,7 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
@@ -12,16 +17,20 @@
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
     "test": "vitest run --passWithNoTests",
     "lint": "eslint src",
-    "seed": "node --env-file=../../.env dist/seed.js"
+    "seed": "node dist/seed.js",
+    "import:openings": "node scripts/import-openings.ts",
+    "import:library": "node scripts/import-library.ts"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",
     "@prisma/adapter-pg": "7.10.1",
-    "pg": "^8.16.0"
+    "pg": "^8.16.0",
+    "@chess/env": "workspace:*"
   },
   "devDependencies": {
     "prisma": "7.10.1",
     "@types/pg": "^8.15.0",
-    "@types/node": "^24.0.0"
+    "@types/node": "^24.0.0",
+    "@chess/chess-core": "workspace:*"
   }
 }

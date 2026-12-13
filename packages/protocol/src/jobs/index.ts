@@ -12,11 +12,11 @@ export const QUEUE_NAMES = { liveEval: 'live-eval', review: 'review', practiceMo
  */
 export const CHANNELS = { liveEvalResult: 'analysis:live-eval-result', reviewReady: 'analysis:review-ready' } as const
 
-/** BullMQ job ids, so repeated requests are deduplicated. */
+/** BullMQ job ids (no ":" allowed by BullMQ), so repeated requests are deduplicated. */
 export const jobIds = {
-  liveEval: (gameId: string, ply: number) => `live-eval:${gameId}:${ply}`,
-  review: (gameId: string) => `review:${gameId}`,
-  practiceMove: (practiceId: string, ply: number) => `practice-move:${practiceId}:${ply}`,
+  liveEval: (gameId: string, ply: number) => `live-eval_${gameId}_${ply}`,
+  review: (gameId: string) => `review_${gameId}`,
+  practiceMove: (practiceId: string, ply: number) => `practice-move_${practiceId}_${ply}`,
 }
 
 // live-eval: one position of a live game, short budget

@@ -1,6 +1,8 @@
+import { loadRootEnv } from '@chess/env'
 import { defineConfig } from 'prisma/config'
 
-// DATABASE_URL comes from the root .env (loaded by the scripts with --env-file) or the environment.
+// The repo-root .env wins over a machine-wide DATABASE_URL (which may belong to another project).
+loadRootEnv(import.meta.dirname)
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },

@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js'
+import { Chess, type Square } from 'chess.js'
 import { other, STARTING_FEN, type Colour } from './types.js'
 
 export interface PlayedMove {
@@ -67,7 +67,8 @@ export function applyUci(state: GameState, uci: string): TryMoveResult {
   if (!m) return { ok: false, code: 'BAD_UCI' }
   const [, from, to, promotion] = m as unknown as [string, string, string, string | undefined]
   const chess = new Chess(state.fen)
-  const candidates = chess.moves({ verbose: true }).filter((mv) => mv.from === from && mv.to === to)
+  // Only generate moves for the moving piece: generating SAN for every legal move is the slow part.
+  const candidates = chess.moves({ square: from as Square, verbose: true }).filter((mv) => mv.to === to)
   if (candidates.length === 0) return { ok: false, code: 'ILLEGAL' }
   const needsPromotion = candidates.some((mv) => mv.promotion !== undefined)
   if (needsPromotion && !promotion) return { ok: false, code: 'PROMOTION_REQUIRED' }

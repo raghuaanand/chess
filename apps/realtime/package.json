@@ -1,0 +1,32 @@
+{
+  "name": "@chess/realtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json && concurrently -k -n tsc,node \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch dist/index.js\"",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src test"
+  },
+  "dependencies": {
+    "@chess/chess-core": "workspace:*",
+    "@chess/db": "workspace:*",
+    "@chess/env": "workspace:*",
+    "@chess/protocol": "workspace:*",
+    "@chess/rating": "workspace:*",
+    "@chess/winprob": "workspace:*",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "bullmq": "^5.12.4",
+    "ioredis": "^5.6.1",
+    "jose": "^6.1.1",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.0",
+    "socket.io-client": "^4.8.4"
+  }
+}

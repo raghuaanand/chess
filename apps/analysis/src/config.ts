@@ -1,3 +1,4 @@
+import { loadRootEnv } from '@chess/env'
 import { availableParallelism } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -5,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 /** Repo root: relative paths in the root .env are relative to it, not to the app folder. */
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))
 const fromRoot = (p: string) => (isAbsolute(p) ? p : resolve(ROOT, p))
+
+loadRootEnv(ROOT)
 
 function env(name: string, fallback?: string): string {
   const v = process.env[name] ?? fallback
