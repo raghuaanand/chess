@@ -1,6 +1,6 @@
 # Chess platform: build plan
 
-> Status (2026-12-13): Phases 0–4 and 6 built and tested end to end; Phase 5 (win probability) v1 live, v2 model in training; Phase 7 (hardening) not started. Branch `platform-rebuild`. The old 100xdevs demo was removed from this branch; it is still in `main`'s history (commit `605c119`).
+> Status (2026-12-13): Phases 0–4 and 6 built and tested end to end; Phase 5 (win probability) v2 trained and live (meets log-loss/Brier and ±3-point calibration targets; per-time-control calibration still to improve); Phase 7 (hardening) not started. Branch `platform-rebuild`. The old 100xdevs demo was removed from this branch; it is still in `main`'s history (commit `605c119`).
 > Product details live in `docs/features/`. Architecture in `docs/architecture.md`. Decisions in `docs/decisions/`.
 
 ## 1. What we are building
